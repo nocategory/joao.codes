@@ -82,7 +82,21 @@ export function layoutField(cols, rows, cellW, cellH) {
   for (let index = Math.round((cols * rows) / 55); index > 0; index--) {
     distant.set(Math.floor(random() * rows) * cols + Math.floor(random() * cols), random() > 0.8 ? '·' : '.')
   }
-  return { cols, rows, cellW, cellH, width, height, radius, count, cos, sin, distant, density: new Float32Array(cols * rows) }
+  return {
+    cols, rows, cellW, cellH, width, height, radius, count, cos, sin, distant,
+    density: new Float32Array(cols * rows),
+    hues: new Int8Array(cols * rows),
+  }
+}
+
+// Unwind the spiral to find the nearest arm. Its colour rotates with the stars.
+function starHue(along, across, phase, row, col) {
+  const radius = Math.hypot(along, across)
+  if (radius < 0.13) return -1
+  if (radius > 1) return (col * 7 + row * 13) % 3 === 0 ? (col + row) % 12 : -1
+  const angle = Math.atan2(across, along) - phase - radius * TUNE.winding
+  const arm = Math.round(angle * 3 / (2 * Math.PI))
+  return (Math.floor(arm * 4 + radius * 7 + 1) + 36) % 12
 }
 
 // Returns the field as lines of text. `lens` is { x, y, strength } in field pixels, or null.
@@ -91,8 +105,9 @@ export function drawField(field, stars, time, lens) {
   density.fill(0)
   const centerX = width / 2
   const centerY = height / 2
-  const spinCos = Math.cos(time * SPIN)
-  const spinSin = Math.sin(time * SPIN)
+  const phase = (time * SPIN) % (2 * Math.PI)
+  const spinCos = Math.cos(phase)
+  const spinSin = Math.sin(phase)
   const starsPerCell = (count * cellW * cellH) / (Math.PI * radius * radius * TUNE.squash)
   const unit = 1 / starsPerCell
 
@@ -159,7 +174,12 @@ export function drawField(field, stars, time, lens) {
         if (offset < 4) light += TUNE.ring * lens.strength * Math.exp(-offset * offset)
       }
       const tone = Math.pow(1 - Math.exp(-light * TUNE.curve), TUNE.gamma)
-      line += tone < TUNE.threshold ? distant.get(row * cols + col) || ' ' : RAMP[Math.min(last, 1 + Math.floor((tone - TUNE.threshold) / (1 - TUNE.threshold) * last))]
+      const index = row * cols + col
+      const glyph = tone < TUNE.threshold
+        ? distant.get(index) || ' '
+        : RAMP[Math.min(last, 1 + Math.floor((tone - TUNE.threshold) / (1 - TUNE.threshold) * last))]
+      if (glyph !== ' ') field.hues[index] = starHue(along, across, phase, row, col)
+      line += glyph
     }
     lines[row] = line
   }

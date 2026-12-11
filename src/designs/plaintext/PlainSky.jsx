@@ -21,6 +21,35 @@ const INITIAL_ART = drawField(
   null,
 ).join('\n')
 
+// Keep the preformatted text grid and reuse spans for consecutive stars of the same colour.
+function paintStars(art, field, lines) {
+  let run = 0
+  let hue = -1
+  let text = ''
+  function flush() {
+    if (!text) return
+    const span = art.children[run++] ?? art.appendChild(document.createElement('span'))
+    if (span.textContent !== text) span.textContent = text
+    span.style.color = hue < 0 ? '' : `var(--star-${hue})`
+    text = ''
+  }
+
+  for (let row = 0; row < lines.length; row++) {
+    if (row) text += '\n'
+    for (let col = 0; col < field.cols; col++) {
+      const glyph = lines[row][col]
+      const next = field.hues[row * field.cols + col]
+      if (glyph !== ' ' && next !== hue) {
+        flush()
+        hue = next
+      }
+      text += glyph
+    }
+  }
+  flush()
+  while (art.children.length > run) art.lastElementChild.remove()
+}
+
 export default function PlainSky() {
   const figureRef = useRef(null)
   const artRef = useRef(null)
@@ -35,7 +64,7 @@ export default function PlainSky() {
     const stars = INITIAL_STARS
     const lens = { x: 0, y: 0, strength: 0, target: 0 }
     let field = null
-    let text = ''
+    art.replaceChildren()
     let time = 0
     let last = 0
     let frame = 0
@@ -45,11 +74,8 @@ export default function PlainSky() {
 
     function paint() {
       if (!field) return
-      const next = drawField(field, stars, time, lens.strength > 0.01 ? lens : null).join('\n')
-      if (next !== text) {
-        text = next
-        art.textContent = next
-      }
+      const lines = drawField(field, stars, time, lens.strength > 0.01 ? lens : null)
+      paintStars(art, field, lines)
     }
 
     function measure() {
@@ -62,11 +88,10 @@ export default function PlainSky() {
       const bleed = Math.max(0, Math.min(MAX_BLEED, Math.floor((pageCols - textCols) / 2) - MARGIN_COLS))
       const cols = textCols + bleed * 2
       // As tall as the disc wants to be at this width, but leave room for the name below it.
-      const budget = Math.min(window.innerHeight * 0.6, line * 24)
+      const budget = Math.min(window.innerHeight * 0.425, 410)
       const wanted = Math.min(budget, naturalHeight(cols * cellW) * 1.02)
       const rows = Math.max(12, Math.round(wanted / line) * 2)
       field = layoutField(cols, rows, cellW, line / 2)
-      text = ''
       setGrid(current =>
         current && current.cols === cols && current.rows === rows && current.bleed === bleed
           ? current
