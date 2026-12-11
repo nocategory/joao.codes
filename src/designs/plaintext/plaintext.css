@@ -1,6 +1,3 @@
-/* Plain text: joao.codes as a single monospaced document.
-   Every width is a whole number of characters, every vertical space a whole number of lines. */
-
 @font-face {
   font-family: 'Sometype Mono';
   font-style: normal;
@@ -80,8 +77,23 @@ html:not([data-theme]) .plaintext-page.is-night {
   padding: var(--plaintext-line) 2ch calc(var(--plaintext-line) * 3);
 }
 
+/* Match each contents link to its section, regardless of the initial palette rotation. */
+.plaintext-page { --accent: var(--accent-3, var(--plaintext-ink)); }
+.plaintext-intro, #about, .plaintext-contents a[href="#about"],
+.plaintext-contact div:first-child { --accent: var(--accent-0, var(--plaintext-ink)); }
+.plaintext-theme, #projects, .plaintext-contents a[href="#projects"],
+.plaintext-contact div:nth-child(2) { --accent: var(--accent-1, var(--plaintext-ink)); }
+#work, .plaintext-contents a[href="#work"], .plaintext-shot:nth-child(2),
+.plaintext-contact div:nth-child(3) { --accent: var(--accent-2, var(--plaintext-ink)); }
+.plaintext-shot:nth-child(3) { --accent: var(--accent-3, var(--plaintext-ink)); }
+#contact, .plaintext-contents a[href="#contact"],
+.plaintext-shot:nth-child(4) { --accent: var(--accent-4, var(--plaintext-ink)); }
+.plaintext-contents .plaintext-heading, .plaintext-shot:nth-child(5) {
+  --accent: var(--accent-5, var(--plaintext-ink));
+}
+
 .plaintext-page ::selection {
-  background: var(--plaintext-ink);
+  background: var(--accent);
   color: var(--plaintext-paper);
 }
 
@@ -110,7 +122,8 @@ html:not([data-theme]) .plaintext-page.is-night {
 
 /* Links, the buttons and focus share one signal: reverse video. */
 .plaintext-body a {
-  color: inherit;
+  color: var(--accent);
+  font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.24em;
@@ -126,7 +139,7 @@ html:not([data-theme]) .plaintext-page.is-night {
 
 .plaintext-body a:hover,
 .plaintext-spin:hover {
-  background: var(--plaintext-ink);
+  background: var(--accent);
   color: var(--plaintext-paper);
   text-decoration: none;
 }
@@ -138,9 +151,9 @@ html:not([data-theme]) .plaintext-page.is-night {
 
 .plaintext-body :focus-visible,
 .plaintext-skip:focus-visible {
-  outline: 2px solid var(--plaintext-ink);
+  outline: 2px solid var(--accent);
   outline-offset: 0;
-  background: var(--plaintext-ink);
+  background: var(--accent);
   color: var(--plaintext-paper);
   text-decoration: none;
 }
@@ -188,7 +201,9 @@ html:not([data-theme]) .plaintext-page.is-night {
 }
 
 .plaintext-meta {
-  letter-spacing: 0.04em;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--plaintext-ink);
 }
 
 .plaintext-theme {
@@ -223,83 +238,116 @@ html:not([data-theme]) .plaintext-page.is-night {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--plaintext-ink);
+  color: var(--accent);
   font: inherit;
   cursor: pointer;
 }
 
-.plaintext-theme .plaintext-spin,
-.plaintext-copy {
-  color: var(--plaintext-graphite);
-}
-
-.plaintext-theme .plaintext-spin:hover,
-.plaintext-theme .plaintext-spin:focus-visible,
-.plaintext-copy:hover,
-.plaintext-copy:focus-visible {
-  color: var(--plaintext-paper);
-}
-
 /* The document. */
 .plaintext-heading {
-  font-weight: 600;
-}
-
-h1.plaintext-heading {
+  margin-bottom: var(--plaintext-line);
+  font-size: 1.29em;
+  letter-spacing: -0.05em;
   font-weight: 700;
 }
 
-.plaintext-heading > span {
-  display: block;
+h1.plaintext-heading {
+  font-size: clamp(27px, 9.4vw, 56px);
+  letter-spacing: -0.077em;
+  line-height: 1.08;
+  margin-left: -0.055em;
+  margin-bottom: calc(var(--plaintext-line) * 0.8);
 }
 
-.plaintext-underline {
-  font-weight: 400;
-  color: var(--plaintext-graphite);
+h1.plaintext-heading::after {
+  content: '.' / '';
+  color: var(--accent);
 }
 
-.plaintext-intro {
-  margin-top: calc(var(--plaintext-line) * 2);
+h2.plaintext-heading::before {
+  content: '//' / '';
+  color: var(--accent);
+  font-size: 0.84em;
+  letter-spacing: -0.12em;
+  margin-right: 0.65em;
 }
 
-.plaintext-intro .plaintext-heading,
-.plaintext-contents .plaintext-heading,
-.plaintext-section .plaintext-heading {
-  margin-bottom: var(--plaintext-line);
-}
-
+.plaintext-intro,
 .plaintext-contents {
-  margin-top: calc(var(--plaintext-line) * 2);
+  margin-top: calc(var(--plaintext-line) * 1.5);
+}
+
+.plaintext-contents .plaintext-heading {
+  margin-bottom: calc(var(--plaintext-line) / 2);
 }
 
 .plaintext-contents li {
-  padding-left: 12ch;
-  text-indent: -12ch;
+  padding-left: 17ch;
+  text-indent: -17ch;
 }
 
 .plaintext-section {
-  margin-top: calc(var(--plaintext-line) * 3);
+  margin-top: calc(var(--plaintext-line) * 2);
   scroll-margin-top: var(--plaintext-line);
 }
 
 .plaintext-role {
+  --indent: 3ch;
+  --rule: 1px dashed color-mix(in srgb, var(--plaintext-ink) 23%, transparent);
+  border-top: var(--rule);
+}
+
+.plaintext-role:first-of-type {
+  margin-top: var(--plaintext-line);
+}
+
+.plaintext-role:last-of-type {
+  border-bottom: var(--rule);
+}
+
+.plaintext-role summary {
   display: grid;
-  grid-template-columns: 21ch minmax(0, 1fr);
-  margin-top: calc(var(--plaintext-line) * 2);
+  grid-template-columns: var(--indent) minmax(0, 1fr) auto;
+  align-items: baseline;
+  padding-block: calc(var(--plaintext-line) / 2);
+  list-style: none;
+  cursor: pointer;
 }
 
-.plaintext-role > * {
-  grid-column: 2;
+.plaintext-role summary::-webkit-details-marker {
+  display: none;
 }
 
-.plaintext-role h3 {
-  font-weight: 600;
+.plaintext-role summary::before {
+  content: '';
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  width: 0.52em;
+  height: 0.52em;
+  transform: rotate(-45deg);
+  align-self: start;
+  margin-top: calc(var(--plaintext-line) / 2 - 0.26em);
 }
 
-.plaintext-role .plaintext-role-dates {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  margin: 0;
+.plaintext-role[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.plaintext-role summary:hover strong {
+  color: var(--accent);
+}
+
+.plaintext-role summary:focus-visible {
+  outline-offset: 3px;
+  color: var(--plaintext-ink);
+  background: transparent;
+}
+
+.plaintext-role-dates {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  text-align: right;
+  font-size: 0.88em;
   color: var(--plaintext-graphite);
 }
 
@@ -307,17 +355,16 @@ h1.plaintext-heading {
   display: block;
 }
 
-.plaintext-role .plaintext-role-title {
-  margin: 0;
+.plaintext-role-title {
+  grid-column: 2;
   font-style: italic;
+  color: var(--plaintext-graphite);
+  font-size: 0.94em;
 }
 
-.plaintext-role .plaintext-role-summary {
-  margin-top: var(--plaintext-line);
-}
-
-.plaintext-role .plaintext-role-label {
-  margin-top: var(--plaintext-line);
+.plaintext-role-info {
+  padding: 0 0 var(--plaintext-line) var(--indent);
+  max-width: 70ch;
 }
 
 .plaintext-role .plaintext-role-work {
@@ -462,23 +509,31 @@ html:not([data-theme]) .plaintext-page.is-night .plaintext-shot-image:focus-visi
   }
 }
 
-@media (max-width: 700px) {
-  .plaintext-role {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 405px) {
+  .plaintext-role summary {
+    grid-template-columns: var(--indent) minmax(0, 1fr);
   }
 
-  .plaintext-role > *,
-  .plaintext-role .plaintext-role-dates {
-    grid-column: 1;
-    grid-row: auto;
+  .plaintext-role-dates {
+    grid-area: 2 / 2;
+    text-align: left;
   }
 
-  .plaintext-role .plaintext-role-dates {
-    order: -1;
+  .plaintext-role:not([open]) .plaintext-role-title {
+    display: none;
   }
 }
 
 @media (max-width: 600px) {
+  .plaintext-role {
+    --indent: 2.5ch;
+  }
+
+  .plaintext-contents li {
+    padding-left: 0;
+    text-indent: 0;
+  }
+
   /* The notes would wrap every entry onto two lines; the links alone fit. */
   .plaintext-contents-note {
     display: none;
@@ -562,6 +617,19 @@ html:not([data-theme]) .plaintext-page.is-night .plaintext-shot-image:focus-visi
   .plaintext-heading {
     break-after: avoid;
     page-break-after: avoid;
+  }
+
+  .plaintext-role::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+
+  .plaintext-role summary::before {
+    visibility: hidden;
+  }
+
+  .plaintext-heading, .plaintext-body a {
+    color: var(--plaintext-ink);
   }
 
   .plaintext-role,

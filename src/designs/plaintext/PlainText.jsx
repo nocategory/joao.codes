@@ -7,7 +7,7 @@ import { useTheme } from './useTheme.js'
 import './plaintext.css'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const LEADER_WIDTH = 12 // label plus dot leader, in characters
+const LEADER_WIDTH = 17 // label plus dot leader, in characters
 
 function month(value) {
   const [year, index] = value.split('-')
@@ -49,19 +49,6 @@ function Address({ href }) {
       {part}
     </Fragment>
   ))
-}
-
-// A setext heading: the text, then a line of = or - exactly as long.
-function Heading({ as, id, children, mark }) {
-  const Tag = as
-  return (
-    <Tag className="plaintext-heading" id={id}>
-      <span>{children}</span>
-      <span className="plaintext-underline" aria-hidden="true">
-        {mark.repeat(children.length)}
-      </span>
-    </Tag>
-  )
 }
 
 // A plain-text button that switches between the live site's dark colours and paper.
@@ -151,18 +138,15 @@ export default function PlainText() {
 
           <main id="plaintext-main" tabIndex={-1}>
             <header className="plaintext-intro">
-              <Heading as="h1" mark="=">
-                {person.name}
-              </Heading>
+              <h1 className="plaintext-heading">{person.name}</h1>
               {copy.intro.map(paragraph => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
+              <p>I work <strong>remotely</strong>, and I intend to keep it that way.</p>
             </header>
 
             <nav className="plaintext-contents" aria-labelledby="plaintext-contents-title">
-              <Heading as="h2" id="plaintext-contents-title" mark="-">
-                {copy.contentsTitle}
-              </Heading>
+              <h2 className="plaintext-heading" id="plaintext-contents-title">{copy.contentsTitle}</h2>
               <ul>
                 {copy.contents.map(item => (
                   <li key={item.href}>
@@ -181,9 +165,7 @@ export default function PlainText() {
             </nav>
 
             <section id="about" className="plaintext-section" aria-labelledby="plaintext-about-title">
-              <Heading as="h2" id="plaintext-about-title" mark="-">
-                {copy.aboutTitle}
-              </Heading>
+              <h2 className="plaintext-heading" id="plaintext-about-title">{copy.aboutTitle}</h2>
               {copy.about.map(paragraph => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -194,45 +176,40 @@ export default function PlainText() {
               className="plaintext-section"
               aria-labelledby="plaintext-projects-title"
             >
-              <Heading as="h2" id="plaintext-projects-title" mark="-">
-                {copy.projectsTitle}
-              </Heading>
+              <h2 className="plaintext-heading" id="plaintext-projects-title">{copy.projectsTitle}</h2>
               <PlainProjects />
             </section>
 
             <section id="work" className="plaintext-section" aria-labelledby="plaintext-work-title">
-              <Heading as="h2" id="plaintext-work-title" mark="-">
-                {copy.workTitle}
-              </Heading>
+              <h2 className="plaintext-heading" id="plaintext-work-title">{copy.workTitle}</h2>
               <p>{copy.workIntro}</p>
               {roles.map(role => (
-                <article
-                  key={role.id}
-                  className="plaintext-role"
-                  aria-labelledby={`plaintext-role-${role.id}`}
-                >
-                  <h3 id={`plaintext-role-${role.id}`}>
-                    {role.href ? <a href={role.href}>{role.company}</a> : role.company}
-                  </h3>
-                  <p className="plaintext-role-dates">
-                    <Dates role={role} />
-                  </p>
-                  <p className="plaintext-role-title">{role.role}</p>
-                  <p className="plaintext-role-summary">{role.summary}</p>
-                  {role.work.length > 0 && (
-                    <>
-                      <p className="plaintext-role-label">{copy.projects}</p>
-                      <ul className="plaintext-role-work">
-                        {role.work.map(item => (
-                          <li key={item}>{copy.workItems[item] || item.replace(' · ', ': ')}</li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                  <p className="plaintext-role-tools">
-                    {copy.toolsLabel[role.id] || copy.tools} {role.tools.join(', ')}
-                  </p>
-                </article>
+                <details className="plaintext-role" key={role.id}>
+                  <summary>
+                    <strong>{role.company}</strong>
+                    <span className="plaintext-role-dates">
+                      <Dates role={role} />
+                    </span>
+                    <span className="plaintext-role-title">{role.role}</span>
+                  </summary>
+                  <div className="plaintext-role-info">
+                    <p>{role.summary}</p>
+                    {role.work.length > 0 && (
+                      <>
+                        <p>{copy.projects}</p>
+                        <ul className="plaintext-role-work">
+                          {role.work.map(item => (
+                            <li key={item}>{copy.workItems[item] || item.replace(' · ', ': ')}</li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                    <p className="plaintext-role-tools">
+                      {copy.toolsLabel[role.id] || copy.tools} {role.tools.join(', ')}
+                    </p>
+                    {role.href && <p><a href={role.href}>{role.company} website</a></p>}
+                  </div>
+                </details>
               ))}
             </section>
 
@@ -241,9 +218,7 @@ export default function PlainText() {
               className="plaintext-section"
               aria-labelledby="plaintext-contact-title"
             >
-              <Heading as="h2" id="plaintext-contact-title" mark="-">
-                {copy.contactTitle}
-              </Heading>
+              <h2 className="plaintext-heading" id="plaintext-contact-title">{copy.contactTitle}</h2>
               <p>{copy.contactIntro}</p>
               <dl className="plaintext-contact">
                 <div>
