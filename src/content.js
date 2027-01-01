@@ -32,6 +32,11 @@ export const links = [
     href: 'https://bsky.app/profile/joao.codes',
     tone: 'bluesky',
   },
+  {
+    label: 'X',
+    href: 'https://x.com/joaodotcodes',
+    tone: 'x',
+  },
 ]
 
 // Experience data.
