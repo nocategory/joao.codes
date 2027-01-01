@@ -28,11 +28,6 @@ export const links = [
     tone: 'linkedin',
   },
   {
-    label: 'Bluesky',
-    href: 'https://bsky.app/profile/joao.codes',
-    tone: 'bluesky',
-  },
-  {
     label: 'X',
     href: 'https://x.com/joaodotcodes',
     tone: 'x',
